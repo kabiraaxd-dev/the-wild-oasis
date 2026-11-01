@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { isFuture, isPast, isToday } from "date-fns";
-import supabase from "../services/supabase";
+import { supabase } from "../services/supabase";
 import Button from "../ui/Button";
 import { subtractDates } from "../utils/helpers";
 
@@ -17,45 +17,64 @@ import { guests } from "./data-guests";
 
 async function deleteGuests() {
   const { error } = await supabase.from("guests").delete().gt("id", 0);
-  if (error) console.log(error.message);
+  if (error) throw new Error(`Guests could not be deleted: ${error.message}`);
 }
 
 async function deleteCabins() {
   const { error } = await supabase.from("cabins").delete().gt("id", 0);
-  if (error) console.log(error.message);
+  if (error) throw new Error(`Cabins could not be deleted: ${error.message}`);
 }
 
 async function deleteBookings() {
   const { error } = await supabase.from("bookings").delete().gt("id", 0);
-  if (error) console.log(error.message);
+  if (error)
+    throw new Error(`Bookings could not be deleted: ${error.message}`);
 }
 
 async function createGuests() {
-  const { error } = await supabase.from("guests").insert(guests);
-  if (error) console.log(error.message);
+  const guestRows = guests.map(({ nationalID, ...guest }) => ({
+    ...guest,
+    nationalId: nationalID,
+  }));
+  const { error } = await supabase.from("guests").insert(guestRows);
+  if (error) throw new Error(`Guests could not be created: ${error.message}`);
 }
 
 async function createCabins() {
   const { error } = await supabase.from("cabins").insert(cabins);
-  if (error) console.log(error.message);
+  if (error) throw new Error(`Cabins could not be created: ${error.message}`);
 }
 
 async function createBookings() {
   // Bookings need a guestId and a cabinId. We can't tell Supabase IDs for each object, it will calculate them on its own. So it might be different for different people, especially after multiple uploads. Therefore, we need to first get all guestIds and cabinIds, and then replace the original IDs in the booking data with the actual ones from the DB
-  const { data: guestsIds } = await supabase
+  const { data: guestsIds, error: guestsError } = await supabase
     .from("guests")
     .select("id")
     .order("id");
-  const allGuestIds = guestsIds.map((cabin) => cabin.id);
-  const { data: cabinsIds } = await supabase
+  if (guestsError)
+    throw new Error(`Guest IDs could not be loaded: ${guestsError.message}`);
+
+  const allGuestIds = guestsIds.map((guest) => guest.id);
+  const { data: cabinsIds, error: cabinsError } = await supabase
     .from("cabins")
     .select("id")
     .order("id");
+  if (cabinsError)
+    throw new Error(`Cabin IDs could not be loaded: ${cabinsError.message}`);
+
   const allCabinIds = cabinsIds.map((cabin) => cabin.id);
+
+  if (allGuestIds.length < guests.length)
+    throw new Error("Not enough guests exist to create the sample bookings.");
+  if (allCabinIds.length < cabins.length)
+    throw new Error("Not enough cabins exist to create the sample bookings.");
 
   const finalBookings = bookings.map((booking) => {
     // Here relying on the order of cabins, as they don't have and ID yet
     const cabin = cabins.at(booking.cabinId - 1);
+    if (!cabin)
+      throw new Error(`Cabin ${booking.cabinId} is missing from sample data.`);
+
     const numNights = subtractDates(booking.endDate, booking.startDate);
     const cabinPrice = numNights * (cabin.regularPrice - cabin.discount);
     const extrasPrice = booking.hasBreakfast
@@ -94,35 +113,48 @@ async function createBookings() {
     };
   });
 
-  console.log(finalBookings);
-
   const { error } = await supabase.from("bookings").insert(finalBookings);
-  if (error) console.log(error.message);
+  if (error)
+    throw new Error(`Bookings could not be created: ${error.message}`);
 }
 
 function Uploader() {
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function runUpload(upload) {
+    setIsLoading(true);
+    setError("");
+
+    try {
+      await upload();
+    } catch (uploadError) {
+      console.error(uploadError);
+      setError(uploadError.message);
+    } finally {
+      setIsLoading(false);
+    }
+  }
 
   async function uploadAll() {
-    setIsLoading(true);
-    // Bookings need to be deleted FIRST
-    await deleteBookings();
-    await deleteGuests();
-    await deleteCabins();
+    await runUpload(async () => {
+      // Bookings need to be deleted FIRST
+      await deleteBookings();
+      await deleteGuests();
+      await deleteCabins();
 
-    // Bookings need to be created LAST
-    await createGuests();
-    await createCabins();
-    await createBookings();
-
-    setIsLoading(false);
+      // Bookings need to be created LAST
+      await createGuests();
+      await createCabins();
+      await createBookings();
+    });
   }
 
   async function uploadBookings() {
-    setIsLoading(true);
-    await deleteBookings();
-    await createBookings();
-    setIsLoading(false);
+    await runUpload(async () => {
+      await deleteBookings();
+      await createBookings();
+    });
   }
 
   return (
@@ -139,6 +171,7 @@ function Uploader() {
       }}
     >
       <h3>SAMPLE DATA</h3>
+      {error && <p role="alert">{error}</p>}
 
       <Button onClick={uploadAll} disabled={isLoading}>
         Upload ALL

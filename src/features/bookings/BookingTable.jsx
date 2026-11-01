@@ -37,7 +37,11 @@ function BookingTable() {
         <Table.Body
           data={data}
           render={(booking) => (
-            <BookingRow key={booking.id} booking={booking} />
+            <BookingRow
+              key={booking.id}
+              columns="0.6fr 2fr 2.4fr 1.4fr 1fr 3.2rem"
+               booking={booking}
+            />
           )}
         />
       </Table>

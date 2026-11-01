@@ -13,6 +13,9 @@ const Row = styled.div`
   ${props => props.gap && css`
     gap: ${props.gap};
   `}
+  ${props => props.justify && css`
+    justify-content: ${props.justify};
+  `}
 `;
 
 Row.defaultProps = {

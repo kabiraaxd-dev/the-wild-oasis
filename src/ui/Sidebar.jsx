@@ -1,6 +1,7 @@
 // import { NavLink } from "react-router-dom";
 import Logo from "./Logo"
 import { MainNav} from "./MainNav"
+import Uploader from "../data/Uploader"
 // import { Link } from 'react-router-dom';
 import styled from 'styled-components'
 const StyledSidebar = styled.aside`
@@ -18,6 +19,8 @@ function Sidebar() {
             <br/>
             
             <MainNav />
+
+            <Uploader />
             
         </StyledSidebar>
     )

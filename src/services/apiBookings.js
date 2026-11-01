@@ -1,11 +1,27 @@
 import {supabase} from "./supabase";
 import { getToday } from "../utils/helpers";
 
-export async function getBookings() {
-  const { data, error } = await supabase
+export async function getBookings({ filter, sortBy}) {
+  /* const { data, error } = await supabase
     .from("bookings")
-    .select("*")
-    .order("created_at", { ascending: false });
+    .select("*, cabins(*), guests(*)")
+    .order("created_at", { ascending: false }); */
+
+  // filter and sortBy are optional parameters. If they are not provided, we will get all bookings and sort them by created_at in descending order.
+  let query = supabase.from("bookings").select("*, cabins(*), guests(*)");
+
+  if (filter !== null) {
+    // query = query.match(filter);
+    query = query.eq("status", filter.status);
+  }
+
+  if (sortBy) {
+    query = query.order(sortBy, { ascending: false });
+  } else {
+    query = query.order("created_at", { ascending: false });
+  }
+
+  const { data, error } = await query;
 
   if (error) {
     console.error(error);

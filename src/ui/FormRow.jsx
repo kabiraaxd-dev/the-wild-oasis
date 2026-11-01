@@ -49,8 +49,8 @@ function FormRow({ label, error, children }) {
 
 FormRow.propTypes = {
   label: PropTypes.string,
-  error: PropTypes.String,
+  error: PropTypes.string,
   children: PropTypes.node.isRequired,
-}
+};
 
 export default FormRow;

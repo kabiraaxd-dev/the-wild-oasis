@@ -3,17 +3,19 @@ import { format, isToday } from "date-fns";
 import PropTypes from "prop-types";
 
 import Tag from "../../ui/Tag";
-import Table from "../../ui/Table";
-
+// import Table from "../../ui/Table";
+// import TableRow from "../../ui/TableRow";
 import { formatCurrency } from "../../utils/helpers";
 import { formatDistanceFromNow } from "../../utils/helpers";
 
-/* const Cabin = styled.div`
-  font-size: 1.6rem;
-  font-weight: 600;
-  color: var(--color-grey-600);
-  font-family: "Sono";
-`; */
+const TableRow = styled.div`
+  display: grid;
+  column-gap: 2.4rem;
+  align-items: center;
+  padding: 1.4rem 2.4rem;
+  border-bottom: 1px solid var(--color-grey-200);
+  position: relative;
+`;
 
 const Stacked = styled.div`
   display: flex;
@@ -30,6 +32,24 @@ const Stacked = styled.div`
   }
 `;
 
+const Booking = styled.span`
+  position: absolute;
+  background-color: darkgrey;
+  min-width: 1.5rem;
+  border-radius: 0 0 1rem 0;
+  padding: 3px 6px;
+  color: white;
+  transform: translateY(-1rem);
+  top: 1rem;
+  font-size: 1rem;
+`
+
+const Cabin = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+`
+
 const Amount = styled.div`
   font-family: "Sono";
   font-weight: 500;
@@ -44,10 +64,10 @@ function BookingRow({
     numGuests,
     totalPrice,
     status,
-    /* guests: { fullName: guestName, email },
-    cabins: { name: cabinName }, */
-    guestId
+    guests,
+    cabins,
   },
+  columns
 }) {
   const statusToTagName = {
     unconfirmed: "blue",
@@ -55,26 +75,19 @@ function BookingRow({
     "checked-out": "silver",
   };
 
-  console.info("BookingRow: ", {
-    id,
-    startDate,
-    endDate,
-    numNights,
-    numGuests,
-    totalPrice,
-    status,
-    guestId
-  });
-
   return (
-    <Table.Row>
-      <div>{id}</div>
-      {/* <Cabin>{cabinName}</Cabin> */}
+    <TableRow style={{ "grid-template-columns": columns }}>
+      <Cabin>
+        <span>{cabins.name}</span>
+        <Amount>{formatCurrency(cabins.regularPrice)}</Amount>
+        <span>{cabins.discount}</span>
+      </Cabin>
+      <Booking>{id}</Booking>
 
       <Stacked>
-        <span>{guestId}</span>
-        {/* <span>{guestName}</span> */}
-        {/* <span>{email}</span> */}
+        <span>{guests.fullName}</span>
+        <span>{guests.email}</span>
+        <span>{guests.nationality}</span>
       </Stacked>
 
       <Stacked>
@@ -93,7 +106,7 @@ function BookingRow({
       <Tag type={statusToTagName[status]}>{status.replace("-", " ")}</Tag>
 
       <Amount>{formatCurrency(totalPrice)}</Amount>
-    </Table.Row>
+    </TableRow>
   );
 }
 
@@ -108,14 +121,21 @@ BookingRow.propTypes = {
     numGuests: PropTypes.number.isRequired,
     totalPrice: PropTypes.number.isRequired,
     status: PropTypes.string.isRequired,
-    /* guests: PropTypes.shape({
+    guests: PropTypes.shape({
+      id: PropTypes.number.isRequired,
       fullName: PropTypes.string.isRequired,
       email: PropTypes.string.isRequired,
+      nationality: PropTypes.string,
     }).isRequired,
     cabins: PropTypes.shape({
+      id: PropTypes.number.isRequired,
       name: PropTypes.string.isRequired,
-    }).isRequired, */
+      maxCapacity: PropTypes.number,
+      regularPrice: PropTypes.number.isRequired,
+      discount: PropTypes.number,
+    }).isRequired,
   }).isRequired,
+  columns: PropTypes.string.isRequired
 };
 
 export default BookingRow;
