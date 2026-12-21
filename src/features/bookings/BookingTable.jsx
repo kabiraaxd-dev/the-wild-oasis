@@ -4,6 +4,7 @@ import Menus from "../../ui/Menus";
 import Spinner from "../../ui/Spinner";
 import Empty from "../../ui/Empty";
 import { useBookings } from "./useBookings";
+import Pagination from "../../ui/Pagination";
 
 function BookingTable() {
   const { data, isLoading, isError } = useBookings();
@@ -44,6 +45,14 @@ function BookingTable() {
             />
           )}
         />
+        <Table.Footer>
+          {/* <div>Total Bookings: {data.length}</div> */}
+          <Pagination
+            currentPage={1}
+            totalPages={5}
+            onPageChange={() => {}}
+          />
+        </Table.Footer>
       </Table>
     </Menus>
   );

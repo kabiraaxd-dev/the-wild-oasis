@@ -89,5 +89,6 @@ Table.propTypes = {
 Table.Header = Header;
 Table.Body = Body;
 Table.Row = StyledRow;
+Table.Footer = Footer;
 
 export default Table;

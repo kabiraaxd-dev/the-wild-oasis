@@ -4,9 +4,13 @@ import { getBookings } from "../../services/apiBookings.js";
 
 export function useBookings() {
     const [searchParams] = useSearchParams();
+    // filter
     const filterValue = searchParams.get("status");
     const filter = filterValue == 'all' ? null : { status: filterValue };
-    const sortBy = searchParams.get("sortBy") || "created_at";
+    // sort
+    const sortByRaw = searchParams.get("sortBy") || 'startDate-desc';
+    const [field, direction] = sortByRaw.split("-");
+    const sortBy = {field, direction};
 
     const { data, isLoading, isError } = useQuery({
         queryKey: ["bookings", filter, sortBy],

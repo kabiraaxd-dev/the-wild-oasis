@@ -10,13 +10,13 @@ export async function getBookings({ filter, sortBy}) {
   // filter and sortBy are optional parameters. If they are not provided, we will get all bookings and sort them by created_at in descending order.
   let query = supabase.from("bookings").select("*, cabins(*), guests(*)");
 
-  if (filter !== null) {
+  if (filter) {
     // query = query.match(filter);
     query = query.eq("status", filter.status);
   }
 
   if (sortBy) {
-    query = query.order(sortBy, { ascending: false });
+    query = query.order(sortBy.field, { ascending: sortBy.direction === "asc" });
   } else {
     query = query.order("created_at", { ascending: false });
   }
