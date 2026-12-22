@@ -1,5 +1,7 @@
 import styled from "styled-components";
+import { useSearchParams } from "react-router-dom";
 import PropTypes from "prop-types";
+import { HiChevronLeft, HiChevronRight } from "react-icons/hi";
 
 const StyledPagination = styled.div`
   width: 100%;
@@ -57,30 +59,52 @@ const PaginationButton = styled.button`
   }
 `;
 
-function Pagination({ currentPage, totalPages, onPageChange }) {
-  const handlePageChange = (page) => {
-    if (page >= 1 && page <= totalPages) {
+const PAGE_SIZE = 10;
+
+function Pagination({ count }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const currentPage = searchParams.get("page") ? Number(searchParams.get("page")) : 1;
+
+  const pageCount = Math.ceil(count / PAGE_SIZE);
+  /* const handlePageChange = (page) => {
+    if (page >= 1 && page <= count) {
       onPageChange(page);
     }
-  };
+  }; */
+  function nextPage() {
+    const next = currentPage === pageCount ? currentPage : currentPage + 1;
+    searchParams.set("page", next);
+    setSearchParams(searchParams);
+  }
 
+  function prevPage() {
+    const prev = currentPage === 1 ? currentPage : currentPage - 1;
+    searchParams.set("page", prev);
+    setSearchParams(searchParams);
+  }
+if (count <= 1) {
+    return null; // Don't render pagination if there's only one page
+  }
+  
   return (
     <StyledPagination>
       <P>
-        Page <span>{currentPage}</span> of <span>{totalPages}</span>
+        Showing <span>{(currentPage - 1) * PAGE_SIZE + 1}</span> to <span>{Math.min(currentPage * PAGE_SIZE, count)}</span> of <span>{count}</span> results 
       </P>
       <Buttons>
         <PaginationButton
-          onClick={() => handlePageChange(currentPage - 1)}
+          onClick={() => prevPage()}
           disabled={currentPage === 1}
         >
+          <HiChevronLeft />
           Previous
         </PaginationButton>
         <PaginationButton
-          onClick={() => handlePageChange(currentPage + 1)}
-          disabled={currentPage === totalPages}
+          onClick={() => nextPage()}
+          disabled={currentPage === count}
         >
           Next
+          <HiChevronRight />
         </PaginationButton>
       </Buttons>
     </StyledPagination>
@@ -88,9 +112,10 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
 }
 
 Pagination.propTypes = {
-  currentPage: PropTypes.number.isRequired,
-  totalPages: PropTypes.number.isRequired,
-  onPageChange: PropTypes.func.isRequired,
+  // currentPage: PropTypes.number.isRequired,
+  count: PropTypes.number.isRequired,
+  // pageSize: PropTypes.number,
+  // onPageChange: PropTypes.func.isRequired,
 };
 
 export default Pagination;

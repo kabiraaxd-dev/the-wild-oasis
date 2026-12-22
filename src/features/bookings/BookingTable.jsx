@@ -48,9 +48,8 @@ function BookingTable() {
         <Table.Footer>
           {/* <div>Total Bookings: {data.length}</div> */}
           <Pagination
-            currentPage={1}
-            totalPages={5}
-            onPageChange={() => {}}
+            
+            count={data.length}
           />
         </Table.Footer>
       </Table>

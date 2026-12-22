@@ -76,7 +76,7 @@ function BookingRow({
   };
 
   return (
-    <TableRow style={{ "grid-template-columns": columns }}>
+    <TableRow style={{ gridTemplateColumns: columns }}>
       <Cabin>
         <span>{cabins.name}</span>
         <Amount>{formatCurrency(cabins.regularPrice)}</Amount>
