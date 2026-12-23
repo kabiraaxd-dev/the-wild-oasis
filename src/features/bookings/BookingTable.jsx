@@ -7,14 +7,14 @@ import { useBookings } from "./useBookings";
 import Pagination from "../../ui/Pagination";
 
 function BookingTable() {
-  const { data, isLoading, isError } = useBookings();
+  const { data, count, isLoading, isError, error } = useBookings();
 
   if (isLoading) {
     return <Spinner />;
   }
 
   if (isError) {
-    return <p>Error: {isError.message}</p>;
+    return <p>Error: {error.message}</p>;
   }
 
   if (data.length === 0) {
@@ -49,7 +49,7 @@ function BookingTable() {
           {/* <div>Total Bookings: {data.length}</div> */}
           <Pagination
             
-            count={data.length}
+            count={count}
           />
         </Table.Footer>
       </Table>

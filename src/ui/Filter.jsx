@@ -18,7 +18,7 @@ const FilterButton = styled.button`
   border: none;
 
   ${(props) =>
-    props.active &&
+    props.$active &&
     css`
       background-color: var(--color-brand-600);
       color: var(--color-brand-50);
@@ -49,7 +49,12 @@ function Filter({filterField, options}) {
   return (
     <StyledFilter>
       {options.map((option) => (
-      <FilterButton key={option.value} onClick={() => handleFilterChange(option.value)} active={currentFilter === option.value} disabled={currentFilter === option.value}>
+      <FilterButton
+        key={option.value}
+        onClick={() => handleFilterChange(option.value)}
+        $active={currentFilter === option.value}
+        disabled={currentFilter === option.value}
+      >
         {option.label}
       </FilterButton>
       ))}
@@ -61,7 +66,7 @@ Filter.propTypes = {
   filterField: PropTypes.string.isRequired,
   options: PropTypes.arrayOf(
     PropTypes.shape({
-      value: PropTypes.string.isRequired,
+      value: PropTypes.string.isRequired || PropTypes.boolean.isRequired,
       label: PropTypes.string.isRequired,
     })
   ).isRequired,

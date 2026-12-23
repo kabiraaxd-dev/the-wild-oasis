@@ -1,14 +1,14 @@
 import {supabase} from "./supabase";
 import { getToday } from "../utils/helpers";
-
-export async function getBookings({ filter, sortBy}) {
+import { PAGE_SIZE } from "../utils/constants.js";
+export async function getBookings({ filter, sortBy, page }) {
   /* const { data, error } = await supabase
     .from("bookings")
     .select("*, cabins(*), guests(*)")
     .order("created_at", { ascending: false }); */
 
   // filter and sortBy are optional parameters. If they are not provided, we will get all bookings and sort them by created_at in descending order.
-  let query = supabase.from("bookings").select("*, cabins(*), guests(*)");
+  let query = supabase.from("bookings").select("*, cabins(*), guests(*)", { count: "exact" });
 
   if (filter) {
     // query = query.match(filter);
@@ -21,14 +21,20 @@ export async function getBookings({ filter, sortBy}) {
     query = query.order("created_at", { ascending: false });
   }
 
-  const { data, error } = await query;
+  if (page) {
+    const from = (page - 1) * PAGE_SIZE;
+    const to = from + PAGE_SIZE - 1;
+    query = query.range(from, to);
+  }
+
+  const { data, error, count } = await query;
 
   if (error) {
     console.error(error);
     throw new Error("Bookings could not get loaded");
   }
 
-  return data;
+  return { data, count };
 }
 
 export async function getBooking(id) {
