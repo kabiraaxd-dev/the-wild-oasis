@@ -7,6 +7,9 @@ import Tag from "../../ui/Tag";
 // import TableRow from "../../ui/TableRow";
 import { formatCurrency } from "../../utils/helpers";
 import { formatDistanceFromNow } from "../../utils/helpers";
+import Menus from "../../ui/Menus";
+import { HiEye } from "react-icons/hi";
+import { useNavigate } from "react-router-dom";
 
 const TableRow = styled.div`
   display: grid;
@@ -69,6 +72,7 @@ function BookingRow({
   },
   columns
 }) {
+  const navigate = useNavigate();
   const statusToTagName = {
     unconfirmed: "blue",
     "checked-in": "green",
@@ -106,6 +110,15 @@ function BookingRow({
       <Tag type={statusToTagName[status]}>{status.replace("-", " ")}</Tag>
 
       <Amount>{formatCurrency(totalPrice)}</Amount>
+      <Menus.Menu>
+        <Menus.Toggle id="{booking.id}"
+          aria-label="Booking Actions" />
+          <Menus.List id="{booking.id}">
+            <Menus.Button icon={<HiEye />} onClick={() => navigate(`/booking/${id}`)}>
+              Details
+            </Menus.Button>
+          </Menus.List>
+      </Menus.Menu>
     </TableRow>
   );
 }
